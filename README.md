@@ -1,35 +1,124 @@
 # Scalable Graph Processing Pipeline: Docker & Kubernetes
 
 **Author:** Pritish Kannan  
-[cite_start]**Course:** CSE 511: Data Processing at Scale (Spring 2025) [cite: 1, 2]
+**Course:** CSE 511: Data Processing at Scale (Spring 2025)
 
 ## Project Overview
-[cite_start]This project focuses on modeling mobility patterns in the Bronx using NYC Yellow Taxi trip data[cite: 13]. [cite_start]The goal was to build a scalable data processing pipeline capable of handling both static historical data and real-time streaming analytics using graph data structures[cite: 15, 16].
+This project focuses on modeling mobility patterns in the Bronx using NYC Yellow Taxi trip data. The goal was to build a scalable data processing pipeline capable of handling both static historical data and real-time streaming analytics using graph data structures.
 
 ## Architecture
+
 
 
 The project was executed in two distinct phases:
 
 ### Phase 1: Docker-Based Graph Processing
-[cite_start]We created an isolated environment using **Docker** to analyze static historical data[cite: 5].
+We created an isolated environment using **Docker** to analyze static historical data.
 * **Tech Stack:** Docker, Neo4j Community Edition, Python.
-* [cite_start]**Methodology:** A custom `Dockerfile` automated the installation of the Graph Data Science (GDS) plugin[cite: 7]. [cite_start]We implemented algorithms like **Breadth-First Search (BFS)** and **PageRank** to identify key transportation hubs[cite: 15].
-* [cite_start]**Results:** Location ID **159** was identified as a major hub with the highest PageRank score (3.23), while peripheral locations like ID 235 had significantly lower scores[cite: 44, 45].
+* [cite_start]**Methodology:** A custom `Dockerfile` automated the installation of the Graph Data Science (GDS) plugin[cite: 12]. [cite_start]We implemented algorithms like **Breadth-First Search (BFS)** and **PageRank** to identify key transportation hubs[cite: 20].
+* [cite_start]**Results:** Location ID **159** was identified as a major hub with the highest PageRank score (3.23)[cite: 49].
 
 ### Phase 2: Scalable Kubernetes Pipeline
-[cite_start]We transitioned to a cloud-native architecture using **Kubernetes** for real-time data ingestion and stream analytics[cite: 16].
-* [cite_start]**Tech Stack:** Kubernetes (Minikube), Apache Kafka, Apache Zookeeper, Kafka Connect, Neo4j[cite: 28, 29].
+[cite_start]We transitioned to a cloud-native architecture using **Kubernetes** for real-time data ingestion and stream analytics[cite: 21].
+* **Tech Stack:** Kubernetes (Minikube), Apache Kafka, Apache Zookeeper, Kafka Connect, Neo4j.
 * **Methodology:**
-    * [cite_start]**Orchestration:** Deployed Zookeeper and Kafka brokers using custom YAML manifests to handle message queuing[cite: 29, 30].
-    * [cite_start]**Streaming:** A Python producer simulated real-time taxi trip streams, which were consumed by the **Kafka Connect Neo4j Sink Connector** to dynamically update the graph structure[cite: 36, 38].
-    * [cite_start]**Scalability:** The system maintained low latency (2-3 seconds) between data production and graph updates[cite: 104].
+    * [cite_start]**Orchestration:** Deployed Zookeeper and Kafka brokers using custom YAML manifests to handle message queuing[cite: 34].
+    * [cite_start]**Streaming:** A Python producer simulated real-time taxi trip streams, which were consumed by the **Kafka Connect Neo4j Sink Connector** to dynamically update the graph structure[cite: 43].
+    * [cite_start]**Scalability:** The system maintained low latency (2-3 seconds) between data production and graph updates[cite: 109].
 
 ## File Structure
-* `/Phase-1-Docker`: Contains the `Dockerfile` and Python scripts for static data loading and graph algorithms.
-* `/Phase-2-Kubernetes`: Contains Kubernetes manifests (`.yaml`) for deploying the distributed system and the updated interface script.
+* `/Phase-1-Docker`: Contains the `Dockerfile` and Python scripts (`data_loader.py`, `interface.py`) for static data loading and graph algorithms.
+* `/Phase-2-Kubernetes`: Contains Kubernetes manifests (`.yaml`) for deploying the distributed system (Zookeeper, Kafka, Neo4j, Connector) and the updated `interface.py`.
+
+---
+
+## How to Run
+
+### Prerequisites
+* **Docker Desktop** (for Phase 1 & 2)
+* **Minikube** (for Phase 2)
+* **kubectl** (Command line tool for Kubernetes)
+* **Helm** (Package manager for Kubernetes)
+* **Python 3.9+** (with `neo4j`, `pandas`, `kafka-python` installed)
+
+### Phase 1: Static Graph Analysis (Docker)
+1.  **Navigate to the folder:**
+    ```bash
+    cd Phase-1-Docker
+    ```
+
+2.  **Build the Docker image:**
+    ```bash
+    docker build -t project1-phase1 .
+    ```
+
+3.  **Run the container:**
+    This starts Neo4j and automatically executes the `data_loader.py` script to ingest the data.
+    ```bash
+    docker run -p 7474:7474 -p 7687:7687 project1-phase1
+    ```
+
+4.  **Execute Algorithms:**
+    Open a new terminal and run the interface script to perform BFS and PageRank.
+    ```bash
+    python3 interface.py
+    ```
+
+### Phase 2: Real-Time Streaming Pipeline (Kubernetes)
+1.  **Start Minikube:**
+    ```bash
+    minikube start --memory=4096 --cpus=2
+    ```
+
+2.  **Deploy Zookeeper & Kafka:**
+    Navigate to the Phase 2 folder and apply the manifests.
+    ```bash
+    cd Phase-2-Kubernetes
+    kubectl apply -f zookeeper-setup.yaml
+    kubectl apply -f kafka-setup.yaml
+    ```
+    *Wait for the pods to be in `Running` state (check with `kubectl get pods`).*
+
+3.  **Deploy Neo4j using Helm:**
+    Add the Neo4j Helm repository and install using the custom values file.
+    ```bash
+    helm repo add neo4j [https://helm.neo4j.com/neo4j](https://helm.neo4j.com/neo4j)
+    helm install my-neo4j-deployment neo4j/neo4j -f neo4j-values.yaml
+    ```
+
+4.  **Deploy Kafka Connect:**
+    ```bash
+    kubectl apply -f kafka-neo4j-connector.yaml
+    ```
+
+5.  **Establish Port Forwarding:**
+    To allow your local Python scripts to communicate with the cluster, open **two separate terminal windows** and run:
+
+    *Terminal A (Neo4j Access):*
+    ```bash
+    kubectl port-forward svc/my-neo4j-deployment 7474:7474 7687:7687
+    ```
+
+    *Terminal B (Kafka Access):*
+    ```bash
+    kubectl port-forward svc/kafka-service 9092:9092
+    ```
+
+6.  **Run the Data Producer:**
+    Start the stream of taxi trip data.
+    ```bash
+    python3 data_producer.py
+    ```
+
+7.  **Run Graph Analysis:**
+    Execute the interface script to query the live graph.
+    ```bash
+    python3 interface.py
+    ```
 
 ## References
-1. [cite_start]Neo4j Graph Data Science Library Documentation[cite: 134].
-2. [cite_start]NYC Taxi and Limousine Commission Trip Data[cite: 135].
-3. [cite_start]Apache Kafka Documentation[cite: 137].
+1.  [cite_start]Neo4j Graph Data Science Library Documentation[cite: 139].
+2.  [cite_start]NYC Taxi and Limousine Commission Trip Data[cite: 140].
+3.  [cite_start]Neo4j Official Docker Deployment Guide[cite: 141].
+4.  [cite_start]Apache Kafka Documentation[cite: 142].
+5.  [cite_start]Kubernetes Documentation[cite: 143].
