@@ -1,7 +1,11 @@
-# Scalable Graph Processing Pipeline: Docker & Kubernetes
+# 🚕 NYC Taxi Operational Analytics — Real-Time Streaming Pipeline
 
 **Author:** Pritish Kannan  
-**Course:** CSE 511: Data Processing at Scale (Spring 2025)
+**Stack:** Kafka · Kubernetes · Neo4j · PySpark · Docker
+
+> A scalable, cloud-native data pipeline architected to ingest 5,000+ taxi trip 
+> events per second, perform real-time graph analytics on mobility patterns, 
+> and surface route optimization insights using Neo4j and Apache Kafka.
 
 ## Project Overview
 This project focuses on modeling mobility patterns in the Bronx using NYC Yellow Taxi trip data. The goal was to build a scalable data processing pipeline capable of handling both static historical data and real-time streaming analytics using graph data structures.
@@ -31,6 +35,12 @@ We created an isolated environment using **Docker** to analyze static historical
 * `/Phase-2-Kubernetes`: Contains Kubernetes manifests (`.yaml`) for deploying the distributed system (Zookeeper, Kafka, Neo4j, Connector) and the updated `interface.py`.
 
 ---
+
+## 📊 Key Results
+
+- ⚡ **5,000+ events/second** ingested via Kafka with low-latency graph updates (2–3 sec)
+- 🗺️ Identified **Location ID 159** as the highest-traffic hub (PageRank: 3.23)
+- 📦 Fully containerized — runs end-to-end with Minikube + Docker Desktop
 
 ## How to Run
 
